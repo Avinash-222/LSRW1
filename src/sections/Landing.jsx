@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTest } from '../context/TestContext';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
 import { 
   Mic, 
   Headphones, 
@@ -573,7 +575,7 @@ const LoginPage = ({ onLogin, loginUser, fadeInUp, setActivePage }) => {
     const data = Object.fromEntries(formData.entries());
 
     try {
-      const res = await fetch('http://localhost:5000/api/login', {
+      const res = await fetch(`${API_BASE_URL}/api/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: data.email, password: data.password })
@@ -699,7 +701,7 @@ const SignUpPage = ({ onSignUp, loginUser, fadeInUp, setActivePage }) => {
     }
     setIsLoading(true);
     try {
-      const res = await fetch('http://localhost:5000/api/signup', {
+      const res = await fetch(`${API_BASE_URL}/api/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

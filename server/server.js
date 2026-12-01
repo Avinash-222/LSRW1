@@ -1,6 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import pool, { directPool } from './db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, '../dist');
 
 const app = express();
 
@@ -139,6 +145,15 @@ app.post('/api/login', async (req, res) => {
     res.status(500).json({ error: 'Internal Server Error during login', details: error.message });
   }
 });
+
+// Serve built Vite frontend in production when dist/ exists
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
 
 app.listen(PORT, async () => {
   console.log(`🚀 Server running on port ${PORT}`);
